@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Lecture Time Calculator</title>
+<style>
+  :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #0b1020; color: #f8fafc; display: grid; place-items: center; padding: 20px; }
+  main { width: min(100%, 460px); background: #151d31; border: 1px solid #2b3650; border-radius: 24px; padding: 24px; box-shadow: 0 18px 60px #0005; }
+  h1 { font-size: 1.45rem; margin: 0 0 8px; }
+  .sub { color: #aab6cc; margin: 0 0 24px; line-height: 1.45; }
+  label { display: block; color: #cbd5e1; font-size: .9rem; margin: 16px 0 8px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  input, select { width: 100%; border: 1px solid #3a4865; border-radius: 12px; padding: 14px; background: #0e1628; color: #fff; font: inherit; font-size: 1rem; }
+  .result { margin-top: 24px; padding: 20px; border-radius: 18px; background: #202d49; }
+  .result small { color: #aab6cc; text-transform: uppercase; letter-spacing: .08em; font-weight: 650; }
+  #answer { font-size: clamp(2rem, 9vw, 2.8rem); font-weight: 750; margin-top: 8px; letter-spacing: -.04em; }
+  #detail { color: #aab6cc; font-size: .9rem; margin-top: 8px; }
+  button { width: 100%; margin-top: 18px; padding: 13px; border: 1px solid #465574; border-radius: 12px; color: #f8fafc; background: transparent; font: inherit; font-weight: 600; }
+  .tip { color: #91a0ba; font-size: .82rem; line-height: 1.45; margin: 18px 2px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>⏱ Lecture Time Calculator</h1>
+  <p class="sub">Enter the lecture length and playback speed to see the actual watching time.</p>
+
+  <label for="hours">Original lecture duration</label>
+  <div class="fields">
+    <div><input id="hours" type="number" min="0" step="1" inputmode="numeric" value="1" aria-label="Hours" placeholder="Hours"></div>
+    <div><input id="minutes" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="Minutes" placeholder="Minutes"></div>
+  </div>
+
+  <label for="speed">Playback speed</label>
+  <select id="speed">
+    <option value="1">1×</option>
+    <option value="1.25">1.25×</option>
+    <option value="1.5" selected>1.5×</option>
+    <option value="1.75">1.75×</option>
+    <option value="2">2×</option>
+    <option value="custom">Custom speed…</option>
+  </select>
+  <div id="customWrap" hidden>
+    <label for="customSpeed">Custom speed</label>
+    <input id="customSpeed" type="number" min="0.1" max="10" step="0.05" inputmode="decimal" placeholder="e.g. 1.6">
+  </div>
+
+  <section class="result" aria-live="polite">
+    <small>Actual lecture time</small>
+    <div id="answer">40 min</div>
+    <div id="detail">At 1.5× playback speed</div>
+  </section>
+  <button id="reset" type="button">Reset</button>
+  <p class="tip">Calculation excludes pauses and breaks. You can add this page to your iPad Home Screen after it is published at a web address.</p>
+</main>
+<script>
+const hours = document.getElementById('hours');
+const minutes = document.getElementById('minutes');
+const speed = document.getElementById('speed');
+const customWrap = document.getElementById('customWrap');
+const customSpeed = document.getElementById('customSpeed');
+const answer = document.getElementById('answer');
+const detail = document.getElementById('detail');
+
+function calculate() {
+  const h = Math.max(0, Number(hours.value) || 0);
+  const m = Math.max(0, Number(minutes.value) || 0);
+  const s = speed.value === 'custom' ? Number(customSpeed.value) : Number(speed.value);
+  customWrap.hidden = speed.value !== 'custom';
+  const total = h * 60 + m;
+  if (!total || !Number.isFinite(s) || s <= 0) {
+    answer.textContent = '—';
+    detail.textContent = 'Enter a duration and a valid playback speed.';
+    return;
+  }
+  const actual = total / s;
+  const wholeSeconds = Math.round(actual * 60);
+  const outH = Math.floor(wholeSeconds / 3600);
+  const outM = Math.floor((wholeSeconds % 3600) / 60);
+  const outS = wholeSeconds % 60;
+  answer.textContent = outH
+    ? `${outH} hr ${outM} min${outS ? ` ${outS} sec` : ''}`
+    : `${outM} min${outS ? ` ${outS} sec` : ''}`;
+  detail.textContent = `At ${s}× speed · ${total} minutes original duration`;
+}
+[hours, minutes, speed, customSpeed].forEach(el => el.addEventListener('input', calculate));
+speed.addEventListener('change', calculate);
+document.getElementById('reset').addEventListener('click', () => {
+  hours.value = 1; minutes.value = 0; speed.value = 1.5; customSpeed.value = '';
+  calculate();
+});
+calculate();
+</script>
+</body>
+</html>
